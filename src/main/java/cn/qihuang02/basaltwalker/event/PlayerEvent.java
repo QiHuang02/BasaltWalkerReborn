@@ -23,10 +23,10 @@ import org.jetbrains.annotations.NotNull;
 
 import static net.minecraftforge.event.ForgeEventFactory.onBlockPlace;
 
-@Mod.EventBusSubscriber(modid = Basaltwalker.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid = Basaltwalker.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class PlayerEvent {
     @SubscribeEvent
-    public void onPlayerTick(final TickEvent.@NotNull PlayerTickEvent event) {
+    public static void onPlayerTick(final TickEvent.@NotNull PlayerTickEvent event) {
         if (event.isCanceled()) return;
         if (event.phase != TickEvent.Phase.END) return;
 

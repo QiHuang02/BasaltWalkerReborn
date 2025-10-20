@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "basaltwalker:block/soft_basalt_2_top",
+    "side": "basaltwalker:block/soft_basalt_2_side",
+    "particle": "basaltwalker:block/soft_basalt_2_top"
+  }
+}

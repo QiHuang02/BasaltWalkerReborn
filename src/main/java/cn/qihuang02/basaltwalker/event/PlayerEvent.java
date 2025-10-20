@@ -5,7 +5,6 @@ import cn.qihuang02.basaltwalker.block.ModBlocks;
 import cn.qihuang02.basaltwalker.enchantment.ModEnchantments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -31,24 +30,29 @@ public class PlayerEvent {
         if (event.phase != TickEvent.Phase.END) return;
 
         final Player player = event.player;
-        final int radius = EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.BASALT_WALKER.get(), player.getItemBySlot(EquipmentSlot.FEET)) + 2;
+        final int enchantmentLevel = EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.BASALT_WALKER.get(), player.getItemBySlot(EquipmentSlot.FEET));
+        if (enchantmentLevel <= 0) return;
+        if (!player.onGround()) return;
+
+        final int radius = Math.min(16, 2 + enchantmentLevel);
         if (radius <= 2) return;
         final Level level = player.level();
         final BlockPos playerPos = player.blockPosition();
-        if (!level.getBlockState(playerPos.below()).getFluidState().is(FluidTags.LAVA)) return;
         final Block basalt = ModBlocks.SOFT_BASALT.get();
         final BlockState soft = basalt.defaultBlockState();
+        final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         for (final BlockPos blockpos : BlockPos.betweenClosed(playerPos.offset(-radius, -1, -radius), playerPos.offset(radius, -1, radius))) {
             if (!blockpos.closerToCenterThan(player.position(), radius)) continue;
-            final BlockState state0 = level.getBlockState(blockpos.above());
-            if (!state0.isAir()) continue;
-            final BlockState state1 = level.getBlockState(blockpos);
-            if (!state1.is(Blocks.LAVA)) continue;
-            final boolean full = state1.getFluidState().is(FluidTags.LAVA) && state1.getFluidState().isSource();
-            if (!full || !level.isUnobstructed(soft, blockpos, CollisionContext.empty()) || onBlockPlace(player, BlockSnapshot.create(level.dimension(), level, blockpos), Direction.UP))
+            mutablePos.set(blockpos.getX(), blockpos.getY() + 1, blockpos.getZ());
+            final BlockState stateAbove = level.getBlockState(mutablePos);
+            if (!stateAbove.isAir()) continue;
+            final BlockState stateAtPos = level.getBlockState(blockpos);
+            if (!stateAtPos.is(Blocks.LAVA)) continue;
+            if (!soft.canSurvive(level, blockpos) || !level.isUnobstructed(soft, blockpos, CollisionContext.empty()))
                 continue;
+            if (onBlockPlace(player, BlockSnapshot.create(level.dimension(), level, blockpos), Direction.UP)) continue;
             level.setBlockAndUpdate(blockpos, soft);
-            level.scheduleTick(blockpos, basalt, Mth.nextInt(level.getRandom(), 40, 80));
+            level.scheduleTick(blockpos, basalt, Mth.nextInt(player.getRandom(), 60, 120));
         }
     }
 }
